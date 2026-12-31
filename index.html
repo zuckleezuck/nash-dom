@@ -24,7 +24,7 @@ const CONFIG = {
     muhtar:  { scale: .55,  skin: '#efc7a6', hair: '#2a2020', style: 'buzz',   top: '#f7f1e4', trim: '#e2d6bf', pants: '#6a4a33', shoes: '#c9a06a', kid: 1 }
   },
 
-  start: { cash: 12000, food: 5, expo: 3, bat: 45, vibe: 65, sat: 65, orders: 1, goods: 0, packed: 0, date: [2026, 11, 15], min: 8 * 60 },
+  start: { cash: 60000, food: 5, expo: 3, bat: 45, vibe: 65, sat: 65, orders: 1, goods: 0, packed: 0, date: [2026, 11, 20], min: 8 * 60 },
   max: { food: 14, expo: 8, bat: 100 },
   clock: { minPerSec: 1, dayEnd: 23 * 60 + 40, wake: 8 * 60 },     // одна секунда = одна игровая минута
   mess: { box: 7, sock: 6, dirt: 7, toy: 6, dish: 6 },              // сколько Чистоты снимает каждая вещь
@@ -44,15 +44,15 @@ const CONFIG = {
   bigMul: 2, portions: { small: 4, big: 14 },
 
   market: [
-    { t: 'Продукты на пару дней', cash: 2000, food: 5, say: 'Мясо свежее, продавец сделал скидку. Меня тут уже знают.' },
-    { t: 'Большой закуп: мясо, овощи, тесто', cash: 3800, food: 10, say: 'Еле донесла! Зато теперь на любую ораву хватит.' },
-    { t: 'Exponenta для Санжара, 4 шт', cash: 700, expo: 4, say: 'Взяла Exponenta. Санжар, только не все сразу!' },
-    { t: 'Мандарины и сладости', cash: 1000, vibe: 9, say: 'Мандаринами на весь дом пахнет. Вот теперь декабрь.' }
+    { t: 'Продукты на пару дней', cash: 9000, food: 4, say: 'Мясо свежее, продавец сделал скидку. Меня тут уже знают.' },
+    { t: 'Большой закуп: мясо, овощи, тесто', cash: 17000, food: 9, say: 'Еле донесла! Зато теперь на любую ораву хватит.' },
+    { t: 'Exponenta для Санжара, 4 шт', cash: 3200, expo: 4, say: 'Взяла Exponenta. Санжар, только не все сразу!' },
+    { t: 'Мандарины и сладости', cash: 4500, vibe: 9, say: 'Мандаринами на весь дом пахнет. Вот теперь декабрь.' }
   ],
-  corner: { cash: 1600, food: 4 },
+  corner: { cash: 7000, food: 3 },
   newYear: { tree: 14000, gifts: 30000 },
 
-  money: { work: 5000, billiard: 600, toyBuy: 1100, toySell: 2700, bonus: 900, woltShort: 1100, woltLong: 2400, tip: 200, batShort: 30, batLong: 60 },
+  money: { work: 24000, billiard: 3000, toyBuy: 5000, toySell: 11500, bonus: 4000, woltShort: 5000, woltLong: 10500, tip: 900, batShort: 30, batLong: 60 },
 
   /* ================= ФРАЗЫ ================= */
   lines: {
@@ -4125,7 +4125,7 @@ const KEY = 'nash-dom-1'; let S = null, playing = false;
 /* то, что не сохраняем */
 const fresh = () => ({ cook: null, tv: 'foot', kettle: 0, wash: 0, skip: null, tour: null, ring: null, phone: 60, react: 45, nag: 50, duet: 70, last: '', reactAt: {} });
 const T0 = fresh();
-const newState = me => ({ me, ...C.start, date: [...C.start.date], mess: ['box1', 'sock1', 'dirt1'], done: [], meal: null, laundry: 1, charging: false, ac: false, power: true, bonus: false, run: false, tree: 0, gifts: false, cooked31: false, nyDone: false, visitDay: 16, visited: '', introDone: false, tvHappy: 0, expoDay: 0 });
+const newState = me => ({ me, ...C.start, date: [...C.start.date], mess: ['box1', 'sock1', 'dirt1'], done: [], meal: null, laundry: 1, charging: false, ac: false, power: true, bonus: false, run: false, tree: 0, gifts: false, cooked31: false, nyDone: false, visitDay: 21, visited: '', introDone: false, tvHappy: 0, expoDay: 0 });
 const save = () => { if (playing) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.me ? { ...newState(s.me), ...s } : null; } catch (e) { return null; } };
 const dayId = () => S.date.join('-'), day = () => new Date(...S.date), is31 = () => S.date[1] === 11 && S.date[2] === 31 && !S.nyDone;
@@ -4706,7 +4706,7 @@ const dinner = () => scenario(async () => {
   try {
     if (!brought) await readLine(chars.mukash, C.guests.ready); for (const [w, t] of C.guests.dinner.filter((q, i) => ny ? i < 7 : true)) await readLine(chars[w], t.replace('{dish}', title)); add({ sat: 50, vibe: brought ? 12 : 22 }); if (!visit.offered) await mukashOffer(); if (ny) await newYear();
   } finally { if (!ny) S.meal = null; tableFood.visible = false; for (const c of all) { if (c !== me) c.busy = 0; standUp(c); } }
-  if (ny) return void save(); toast('Гости оставили гостинцы к столу'); add({ cash: 2000, food: 3 }); await byeGuests(); addMess('dish', 2); addMess('dirt', 2); addMess('toy'); S.min = Math.min(C.clock.dayEnd, S.min + 90); save();
+  if (ny) return void save(); toast('Гости оставили гостинцы к столу'); add({ cash: 8000, food: 3 }); await byeGuests(); addMess('dish', 2); addMess('dirt', 2); addMess('toy'); S.min = Math.min(C.clock.dayEnd, S.min + 90); save();
 });
 async function byeGuests() { visit.phase = 'bye'; const v = visit; for (const [w, t] of C.guests.bye) say(chars[w], t); await wait(2.2); visit = null; await Promise.all(GUESTS.map(async (w, i) => { const c = chars[w]; c.busy++; await wait(i * .35); await Promise.race([go(c, 5.3, 6.1, -PI / 2), wait(9)]); c.busy = 0; vanish(c); })); SFX.click(); hud(); }
 
@@ -4738,7 +4738,7 @@ const endSit = () => { const s = sit; s.ending = true; scenario(async () => { SF
 const PH = {
   kaspi: { ok: () => S.orders < 5, f: [() => { add({ orders: 1 }); if (free(chars.altair)) say(chars.altair, L.altair.order); }] }, wolt: { ok: () => S.bat >= C.money.batShort && !blocked('wolt', OUT.wolt) && (S.me === 'sanzhar' || free(chars.sanzhar)), f: [() => { if (S.me === 'sanzhar') say(me, 'Надо ехать! Скутер ждёт, выход через дверь.'); else leave(chars.sanzhar, 'wolt'); }] },
   adelia: { ok: () => canSit(), f: [() => startSit(chance(.35) ? ['adelia', 'muhtar'] : ['adelia'])] }, muhtar: { ok: () => canSit(), f: [() => startSit(['muhtar'])] }, run: { ok: () => !S.run && !(S.date[1] === 11 && S.date[2] > 29), f: [() => { S.run = true; add({ vibe: 5 }); say(me, 'В семь утра… Что я наделал.'.replace('наделал', S.me === 'mama' ? 'наделала' : 'наделал')); }, () => say(me, 'Мукаш, я тебя люблю, но не в семь утра.'), () => { add({ vibe: 3 }); if (S.me !== 'papa' && free(chars.papa)) say(chars.papa, 'Рыбалка? Это надо обсудить за чаем.'); }] },
-  expo: { ok: () => S.expo < 2 && S.cash > 2000, f: [() => { add({ cash: -C.market[2].cash, expo: C.market[2].expo }); if (free(chars.mama)) say(chars.mama, 'Уже заказала, соседка с базара занесёт.'); }, () => { add({ cash: -C.market[2].cash - 600, expo: C.market[2].expo }); if (free(chars.sanzhar)) say(chars.sanzhar, 'За Exponenta я хоть на Кок-Тобе схожу.'); }] },
+  expo: { ok: () => S.expo < 2 && S.cash > 5000, f: [() => { add({ cash: -C.market[2].cash, expo: C.market[2].expo }); if (free(chars.mama)) say(chars.mama, 'Уже заказала, соседка с базара занесёт.'); }, () => { add({ cash: -C.market[2].cash - 600, expo: C.market[2].expo }); if (free(chars.sanzhar)) say(chars.sanzhar, 'За Exponenta я хоть на Кок-Тобе схожу.'); }] },
   bonus: { ok: () => !S.bonus, f: [() => { S.bonus = true; toast(`Следующая сдача в Заммлер: +${money(C.money.bonus)}`); }] }, billiard: { ok: () => !blocked('billiard', OUT.billiard) && S.min > 15 * 60 && (S.me === 'papa' || free(chars.papa)), f: [() => { add({ vibe: 3 }); if (S.me === 'papa') say(me, 'Зовут, значит надо идти. Через дверь.'); else leave(chars.papa, 'billiard'); }] }
 };
 const canSit = () => !visit && !sit && !is31() && !S.done.includes('sit') && S.min > 9.5 * 60 && S.min < 20 * 60;
