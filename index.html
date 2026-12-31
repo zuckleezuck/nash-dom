@@ -243,6 +243,36 @@ kbd{font:inherit;font-weight:700;background:var(--amber);color:var(--ink);border
 #pick b{font-size:24px;padding-top:8px;line-height:1.2}#pick span{font-size:14px;padding:0 8px;text-align:center}
 #cont{background:var(--amber);font-weight:700;min-height:48px;padding:10px 24px}
 @media(max-width:700px){#hud{inset:8px 8px auto}#stat{padding:8px 10px 9px;width:222px}#cash{font-size:20px}.cnt{font-size:12.5px}#stat .row{gap:2px 9px}#tools{max-width:138px}#tools button{font-size:13px;padding:5px 9px;min-height:40px}#keys{display:none}#ring{bottom:164px}.bar{grid-template-columns:58px 1fr 24px;gap:5px;margin-top:2px}#quest{font-size:13px;padding:5px 8px;margin-top:6px}#toast{top:auto;bottom:300px}#date{font-size:14px}#pick{grid-template-columns:repeat(2,minmax(0,1fr))}#pick .ph{height:clamp(110px,21vh,200px)}#pick b{font-size:20px}}
+@media(max-width:480px){
+  #hud{inset:6px 6px auto;gap:6px}
+  #stat{width:auto;max-width:calc(100vw - 104px);padding:5px 9px 7px;border-radius:14px}
+  #stat .row{display:inline-flex;align-items:center;gap:0 7px;margin-right:7px}
+  #date{font-size:11.5px}
+  #cash{font-size:16px}
+  .cnt{font-size:10.5px}
+  .bar{grid-template-columns:40px 1fr 16px;gap:4px;font-size:9.5px;margin-top:1px}
+  .bar i{height:6px}
+  #badges{margin-top:3px!important}
+  .badge{font-size:10.5px;padding:1px 6px;border-radius:6px}
+  #quest{font-size:11px;line-height:1.25;padding:3px 7px;margin-top:4px;max-height:3em;overflow:hidden}
+  #tools{max-width:94px;gap:4px}
+  #tools button{font-size:11px;padding:4px 7px;min-height:30px;border-radius:9px}
+  #toast{top:auto;bottom:calc(var(--dlgh,0px) + 14px);width:min(340px,92vw);z-index:12}
+  #toast div{font-size:13px;padding:5px 12px}
+  #dlg{left:0;right:0;bottom:0;transform:none;width:100%;max-width:100%;border-radius:18px 18px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-height:74vh;z-index:30}
+  #dlg .hd{margin-bottom:6px;gap:9px}
+  #dlg .av{width:38px;height:38px;font-size:15px}
+  #dlg .nm{font-size:12.5px}
+  #dlg .tx{font-size:14.5px;line-height:1.3;max-height:34vh;overflow:auto;overscroll-behavior:contain}
+  #dlg .op{gap:5px}
+  #dlg .op button{min-height:42px;padding:8px 10px;font-size:14px;gap:8px}
+  #dlg .op small{font-size:11.5px}
+  #ring{bottom:calc(env(safe-area-inset-bottom) + 108px);z-index:31}
+  #pad{left:12px;bottom:14px;width:104px;height:104px}
+  #pad b{left:29px;top:29px;width:42px;height:42px}
+  #eb{right:14px;bottom:20px;width:70px;height:70px;font-size:26px}
+  #big{top:12%}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#fade{transition-duration:.01s}}
 </style>
 </head>
@@ -4514,9 +4544,9 @@ function toast(t) { const d = document.createElement('div'); d.textContent = t; 
 function ask(who, text, opts, canClose = false) {
   return new Promise(r => {
     const el = $('dlg'), list = canClose ? [...opts, { t: canClose === true ? 'Ничего' : canClose }] : opts; el.innerHTML = `<div class="hd">${avatar(who)}<div><div class="nm"></div><div class="tx"></div></div></div><div class="op"></div>`; el.querySelector('.nm').textContent = nameOf(who); el.querySelector('.tx').textContent = text;
-    const fin = i => { if (!dlg || (list[i] && list[i].off)) return; dlg = null; el.classList.add('hide'); SFX.pop(); r(canClose && i >= opts.length ? -1 : i); };
+    const fin = i => { if (!dlg || (list[i] && list[i].off)) return; dlg = null; el.classList.add('hide'); document.documentElement.style.setProperty('--dlgh','0px'); SFX.pop(); r(canClose && i >= opts.length ? -1 : i); };
     list.forEach((o, i) => { const b = document.createElement('button'); b.innerHTML = `<kbd>${i + 1}</kbd><span></span>`; b.children[1].textContent = o.t; if (o.sub || o.off) { const s = document.createElement('small'); s.textContent = o.off || o.sub; b.append(s); } b.disabled = !!o.off; b.onclick = () => fin(i); el.querySelector('.op').append(b); });
-    el.classList.remove('hide'); el.scrollTop = 0; dlg = { fin, n: list.length, close: canClose ? () => fin(list.length - 1) : null, at: performance.now() };
+    el.classList.remove('hide'); const setH = () => document.documentElement.style.setProperty('--dlgh', el.offsetHeight + 'px'); setH(); setTimeout(setH, 90); setTimeout(setH, 400); el.scrollTop = 0; dlg = { fin, n: list.length, close: canClose ? () => fin(list.length - 1) : null, at: performance.now() };
   });
 }
 /* мини-игра «поймай момент»: по одному нажатию на каждый шаг, возвращает число попаданий */
@@ -4524,17 +4554,17 @@ function timing(title, steps, speed = 1) {
   return new Promise(r => {
     const el = $('dlg'); el.innerHTML = `<div class="hd">${avatar(S.me)}<div><div class="nm"></div><div class="tx"></div></div></div><div id="tm"><u></u><b></b></div><button id="tmb">Жми!</button>`; el.querySelector('.nm').textContent = title;
     let i = 0, hits = 0, a, w, t0, lock = false, raf; const mk = el.querySelector('#tm b'), zone = el.querySelector('#tm u');
-    const next = () => { if (i >= steps.length) { cancelAnimationFrame(raf); dlg = null; el.classList.add('hide'); r(hits); return; } lock = false; w = 26 - i * 3; a = rnd(8, 90 - w); zone.style.left = a + '%'; zone.style.width = w + '%'; zone.style.background = '#6fbf73'; el.querySelector('.tx').textContent = `${i + 1} из ${steps.length}. ${steps[i]}: останови полоску на зелёном`; t0 = performance.now(); };
+    const next = () => { if (i >= steps.length) { cancelAnimationFrame(raf); dlg = null; el.classList.add('hide'); document.documentElement.style.setProperty('--dlgh','0px'); r(hits); return; } lock = false; w = 26 - i * 3; a = rnd(8, 90 - w); zone.style.left = a + '%'; zone.style.width = w + '%'; zone.style.background = '#6fbf73'; el.querySelector('.tx').textContent = `${i + 1} из ${steps.length}. ${steps[i]}: останови полоску на зелёном`; t0 = performance.now(); };
     const pos = () => { const p = (performance.now() - t0) / 1000 * .62 * speed % 2; return (p > 1 ? 2 - p : p) * 100; }; const loop = () => { if (!lock) mk.style.left = pos() + '%'; raf = requestAnimationFrame(loop); };
     const tap = () => { if (lock || performance.now() - t0 < 200) return; lock = true; const p = pos(), ok = p >= a - 1 && p <= a + w + 1; mk.style.left = p + '%'; if (ok) { hits++; SFX.hit(); } else SFX.miss(); zone.style.background = ok ? '#2e9e50' : '#d9694f'; el.querySelector('.tx').textContent = ok ? 'Отлично!' : 'Чуть мимо!'; i++; setTimeout(next, 520); };
-    el.classList.remove('hide'); $('tmb').onclick = tap; dlg = { fin: tap, n: 1, close: null, at: 0, next: true }; next(); loop();
+    el.classList.remove('hide'); document.documentElement.style.setProperty('--dlgh', el.offsetHeight + 'px'); setTimeout(() => document.documentElement.style.setProperty('--dlgh', el.offsetHeight + 'px'), 90); $('tmb').onclick = tap; dlg = { fin: tap, n: 1, close: null, at: 0, next: true }; next(); loop();
   });
 }
 const kind = k => k.replace(/\d/, ''), count = k => S.mess.filter(m => kind(m) === k).length;
 const cleanVal = () => clamp(100 - S.mess.reduce((a, k) => a + C.mess[kind(k)], 0), 0, 100);
 function planItems() { return [['Ёлка куплена', S.tree > 0], ['Ёлка наряжена', S.tree > 1], ['Подарки куплены', S.gifts], ['31-го готово блюдо на всю семью', S.cooked31], ['Дома чисто (от 70)', cleanVal() >= 70]]; }
 function hud() {
-  if (!S) return; const d = day(); $('date').textContent = `${d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' })}, ${clock()}`; $('cash').textContent = money(S.cash); $('food').textContent = S.food; $('expo').textContent = S.expo; $('kaspi').textContent = S.orders + S.goods + S.packed; $('bat').textContent = S.bat + '%';
+  if (!S) return; uiTop = innerWidth <= 480 && $('stat') ? $('stat').offsetHeight + 14 : 0; const d = day(); $('date').textContent = `${d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' })}, ${clock()}`; $('cash').textContent = money(S.cash); $('food').textContent = S.food; $('expo').textContent = S.expo; $('kaspi').textContent = S.orders + S.goods + S.packed; $('bat').textContent = S.bat + '%';
   for (const [k, v] of [['vibe', S.vibe], ['sat', S.sat], ['clean', cleanVal()]]) { $('b-' + k).style.setProperty('--v', v + '%'); $('n-' + k).textContent = v; }
   const b = []; if (!S.power) b.push('Свет выбило!'); if (count('box') > 2) b.push('Коробки!'); if (count('dirt') > 2) b.push('Полы!'); if (S.bat <= 15 && !S.charging) b.push(`Скутер ${S.bat}%`); $('badges').innerHTML = b.map(x => `<span class="badge">${x}</span>`).join('') + (S.charging ? '<span class="badge g">Скутер заряжается</span>' : '') + (S.packed ? `<span class="badge g">Посылок: ${S.packed}</span>` : '');
   const q = questText(); $('quest').classList.toggle('hide', !q); if ($('quest').textContent !== q) $('quest').textContent = q; $('mute').textContent = muted ? 'Звук: выкл' : 'Звук: вкл'; $('planb').textContent = S.nyDone ? 'План' : `План ${planItems().filter(p => p[1]).length}/5`; $('guestb').disabled = !!(visit || sit);
@@ -4820,7 +4850,8 @@ for (const b of document.querySelectorAll('#hud button,#eb')) b.addEventListener
 /* ---------- кадр ---------- */
 const focus = new T.Vector3(7, 0, 5.5), v3 = new T.Vector3(); let VW = 1, VH = 1, last = 0, amb = 1, lift = 0, hudT = 0, acc = 0, slow = 0, frames = 0, ft = 0, dpr = Math.min(devicePixelRatio || 1, 2);
 function resize() { VW = innerWidth; VH = innerHeight; R3.setPixelRatio(dpr); R3.setSize(VW, VH, false); const t = playing && (VW < 760 || matchMedia('(pointer:coarse)').matches); $('pad').classList.toggle('hide', !t); $('keys').classList.toggle('hide', !playing || t); $('eb').classList.toggle('hide', !t); } addEventListener('resize', resize);
-const place = (el, x, y, z) => { v3.set(x, y, z).project(cam); const f = el.firstElementChild, m = el.classList.contains('hide') ? 0 : f.offsetWidth / 2 + 8, sx = clamp((v3.x + 1) / 2 * VW, m, Math.max(m, VW - m)), sy = clamp((1 - v3.y) / 2 * VH, f.offsetHeight + 6, VH - 10); el.style.transform = `translate(${sx}px,${sy}px)`; return [sx, sy]; };
+let uiTop = 0;
+const place = (el, x, y, z) => { v3.set(x, y, z).project(cam); const f = el.firstElementChild, m = el.classList.contains('hide') ? 0 : f.offsetWidth / 2 + 8, sx = clamp((v3.x + 1) / 2 * VW, m, Math.max(m, VW - m)), sy = clamp((1 - v3.y) / 2 * VH, f.offsetHeight + 6 + uiTop, VH - 10); el.style.transform = `translate(${sx}px,${sy}px)`; return [sx, sy]; };
 const lerp = (o, k, v, d) => { o[k] += (v - o[k]) * d; }, bg = new T.Color(), bgD = new T.Color('#cfe0ea'), bgN = new T.Color('#141c33'), sunD = new T.Color('#ffe9cc'), sunN = new T.Color('#8fa4e0'), hD = new T.Color('#ffffff'), hN = new T.Color('#8f97c4'); let nt = 0; scene.background = bg;
 function tick(dt) { // жизнь дома: идёт, пока игрок не занят диалогом
   acc += dt * C.clock.minPerSec; while (acc >= 1) { acc--; if (S.min < C.clock.dayEnd) S.min++; else if (!S.lateDay || S.lateDay !== dayId()) { S.lateDay = dayId(); toast('Уже поздно. Пора спать'); } if (S.charging && S.power) S.bat = Math.min(100, +(S.bat + B.chargePerMin).toFixed(1)) | 0 || 0; if (S.min % 15 === 0) { S.sat = clamp(S.sat - B.satPerHour / 4 | 0, 0, 100); } if (S.min % 20 === 0 && S.vibe > 72) S.vibe--; if (S.min % 30 === 0) { const c = cleanVal(); if (c < 40 || S.sat < 15) S.vibe = clamp(S.vibe - 1, 0, 100); if (T0.wash <= 0) save(); } }
